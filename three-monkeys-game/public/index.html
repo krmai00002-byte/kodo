@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>القرود الثلاثة | لعبة تعاونية</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="canopy"></div>
+
+<!-- ============ LANDING / ROLE SELECT ============ -->
+<div id="landing" class="landing">
+  <div class="brand">
+    <span class="eyebrow">لعبة تعاونية أونلاين لثلاثة لاعبين</span>
+    <h1>🐒 القرود الثلاثة</h1>
+    <p class="tag">مين مايشوفش، مين مايسمعش، ومين مايتكلمش — الثلاثة لازم يكملوا الغابة مع بعض. اختار دورك بس، واللعبة تبدأ أوتوماتيك أول ما التلاتة يدخلوا، وتنقلكم للمرحلة الجاية لوحدها.</p>
+  </div>
+
+  <div class="vine-divider"></div>
+
+  <div class="roles">
+    <div class="role-card blind" data-role="blind">
+      <span class="role-icon">🙈</span>
+      <h3>القرد الأعمى</h3>
+      <p class="role-desc">مايشوفش الغابة خالص. لازم يسمع كويس ويتحرك على صوت زمايله.</p>
+      <span class="role-tag">اعتمد على سمعك</span>
+    </div>
+    <div class="role-card deaf" data-role="deaf">
+      <span class="role-icon">🙉</span>
+      <h3>القرد الأطرش</h3>
+      <p class="role-desc">بيشوف كل حاجة بس مافيش صوت خالص. يتابع إشارات القرد الأخرس.</p>
+      <span class="role-tag">اعتمد على عينيك</span>
+    </div>
+    <div class="role-card mute" data-role="mute">
+      <span class="role-icon">🙊</span>
+      <h3>القرد الأخرس</h3>
+      <p class="role-desc">عنده كتاب التعليمات ويعرف الخريطة، بس مايقدرش يتكلم — يوجّه بالإشارات بس.</p>
+      <span class="role-tag">وجّه بالإشارة</span>
+    </div>
+  </div>
+
+  <div id="landingError" class="error-toast hidden"></div>
+</div>
+
+<!-- ============ LOBBY ============ -->
+<div id="lobby" class="lobby hidden">
+  <h2>مستنيين باقي القرود...</h2>
+  <p class="lobby-sub">اللعبة هتبدأ لوحدها أول ما التلاتة يختاروا دورهم</p>
+  <div class="lobby-slots">
+    <div class="lobby-slot" data-role="blind"><div class="icon">🙈</div><div class="name">أعمى</div></div>
+    <div class="lobby-slot" data-role="deaf"><div class="icon">🙉</div><div class="name">أطرش</div></div>
+    <div class="lobby-slot" data-role="mute"><div class="icon">🙊</div><div class="name">أخرس</div></div>
+  </div>
+  <div class="spinner"></div>
+  <button class="leave-btn" id="leaveLobbyBtn">رجوع</button>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="gameScreen" class="game-screen hidden">
+  <div class="hud">
+    <span class="role-badge" id="hudRole">🙈 أعمى</span>
+    <span class="timer" id="hudTimer">--</span>
+    <span class="level-badge" id="hudLevel">مرحلة 1</span>
+  </div>
+
+  <canvas id="gameCanvas" width="640" height="420"></canvas>
+
+  <!-- Mute player's instruction book -->
+  <div id="instructionBook" class="instruction-book hidden">
+    📖 <b>كتاب التعليمات:</b> <span id="instructionText"></span>
+  </div>
+
+  <!-- Touch controls for movement -->
+  <div id="touchControls" class="controls-touch">
+    <span></span><button data-dir="up">▲</button><span></span>
+    <button data-dir="left">◀</button><span></span><button data-dir="right">▶</button>
+    <span></span><button data-dir="down">▼</button><span></span>
+  </div>
+
+  <!-- Mute player's gesture bar to guide the deaf player -->
+  <div id="gestureBar" class="gesture-bar hidden">
+    <button data-g="up">👆</button>
+    <button data-g="down">👇</button>
+    <button data-g="left">👈</button>
+    <button data-g="right">👉</button>
+    <button data-g="stop">✋</button>
+    <button data-g="danger">⚠️</button>
+    <button data-g="go">✅</button>
+  </div>
+</div>
+
+<!-- Blind player's full black overlay -->
+<div id="blindOverlay" class="blind-overlay hidden"></div>
+
+<!-- Win / Lose overlays — fully automatic, no buttons needed.
+     Server advances/retries the level; these just show status. -->
+<div id="winScreen" class="overlay-screen win hidden">
+  <h2>🎉 كملتوا المرحلة!</h2>
+  <p id="winSub">الثلاثة قرود وصلوا سلام لبعض — المرحلة الجاية هتبدأ حالاً...</p>
+  <div class="spinner"></div>
+</div>
+
+<div id="loseScreen" class="overlay-screen lose hidden">
+  <h2>⏰ خلص الوقت</h2>
+  <p id="loseReason">حاولوا تنسقوا أكتر المرة الجاية — بنعيد المحاولة حالاً...</p>
+  <div class="spinner"></div>
+</div>
+
+<div id="gameCompleteScreen" class="overlay-screen win hidden">
+  <h2>🏆 خلصتوا الـ 30 مرحلة!</h2>
+  <p>أنتوا فريق قرود أسطوري 🍌</p>
+  <button class="primary" id="playAgainBtn">العب تاني من الأول</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
